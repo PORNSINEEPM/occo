@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OC Keeper — เก็บข้อมูลตัวละคร</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --thistle: #CABCCD;
+    --thistle-deep: #8f6fa8;
+    --thistle-pale: #ece5f1;
+    --parchment: #F8F3EC;
+    --olive: #B5C99A;
+    --olive-deep: #6e8a4d;
+    --coffee: #4D3329;
+    --ink: #382a24;
+    --muted: #8a7a70;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--parchment);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(143,111,168,0.14), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(181,201,154,0.20), transparent 55%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .app{ max-width: 760px; margin: 0 auto; padding: 32px 20px 90px; }
+
+  /* Header */
+  .brand{ text-align:center; margin-bottom: 30px; }
+  .brand .eyebrow{
+    font-family:'Cinzel', serif; font-size:12px; letter-spacing:4px;
+    color: var(--thistle-deep); text-transform: uppercase; margin-bottom:6px; font-weight:600;
+  }
+  .brand h1{
+    font-family:'Cormorant Garamond', serif; font-weight:600; font-style:italic;
+    font-size: 44px; margin:0; color: var(--coffee);
+  }
+  .brand .divider{
+    width:130px; height:3px; margin: 16px auto 0; border-radius:3px;
+    background: linear-gradient(90deg, transparent, var(--thistle-deep), var(--olive-deep), transparent);
+  }
+
+  /* Buttons */
+  button{ font-family:'Sarabun', sans-serif; cursor:pointer; border:none; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 12px 24px; border-radius: 999px;
+    font-size: 15px; font-weight:600; letter-spacing:0.2px;
+    transition: transform .15s ease, box-shadow .15s ease, background .2s ease;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-primary{ background: var(--thistle-deep); color: #fff; }
+  .btn-primary:hover{ background:#7c5c93; box-shadow: 0 6px 16px rgba(143,111,168,0.35);}
+  .btn-ghost{ background: transparent; color: var(--coffee); border:1px solid rgba(77,51,41,0.25) !important; }
+  .btn-ghost:hover{ background: rgba(77,51,41,0.06); }
+  .btn-copy{ background: var(--olive); color:#2c3a1f; font-weight:700; }
+  .btn-copy:hover{ background: var(--olive-deep); color: #fff; }
+  .btn-copy.copied{ background: var(--coffee); color: var(--parchment); }
+  .btn-danger{ background: transparent; color:#8a3b3b; border:1px solid rgba(138,59,59,0.3) !important; }
+  .btn-danger:hover{ background: rgba(138,59,59,0.08); }
+  .btn-sm{ padding: 8px 16px; font-size: 13.5px; }
+
+  .new-btn-row{ display:flex; justify-content:center; margin: 6px 0 30px; }
+
+  /* Section headers */
+  .section-title{
+    font-family:'Cinzel', serif; font-size: 13px; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase; font-weight:600;
+    margin: 0 0 14px 4px; display:flex; align-items:center; gap:10px;
+  }
+  .section-title::after{ content:''; flex:1; height:1px; background: rgba(77,51,41,0.15); }
+
+  /* Templates entry card */
+  .templates-card{
+    background: linear-gradient(135deg, var(--thistle-pale), #fff);
+    border: 1px solid rgba(143,111,168,0.3);
+    border-radius: 16px; padding: 20px 22px; margin-bottom: 32px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    cursor:pointer; transition: box-shadow .2s ease, transform .15s ease;
+  }
+  .templates-card:hover{ box-shadow: 0 10px 24px rgba(143,111,168,0.25); transform: translateY(-2px); }
+  .templates-card .t-icon{
+    width:46px; height:46px; border-radius:50%; flex-shrink:0;
+    background: var(--thistle-deep); color:#fff; display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond', serif; font-size:22px; font-weight:600;
+  }
+  .templates-card .t-text .t-title{ font-family:'Cormorant Garamond', serif; font-size:22px; font-weight:600; color: var(--coffee); }
+  .templates-card .t-text .t-sub{ font-size:13.5px; color: var(--muted); margin-top:2px; }
+  .templates-card .arrow{ color: var(--thistle-deep); font-size: 22px; }
+
+  /* Cards grid */
+  .grid{ display:flex; flex-direction:column; gap:14px; }
+  .card{
+    background: #fffdfa;
+    border: 1px solid rgba(77,51,41,0.12);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display:flex; align-items:center; gap:14px;
+    box-shadow: 0 2px 10px rgba(77,51,41,0.05);
+    cursor:pointer;
+    transition: box-shadow .2s ease, border-color .2s ease, transform .15s ease;
+  }
+  .card:hover{ box-shadow: 0 8px 22px rgba(160,140,150,0.22); border-color: var(--thistle-deep); transform: translateY(-2px); }
+  .avatar{
+    width:48px; height:48px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond', serif; font-size:20px; font-weight:700;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5);
+  }
+  .card .info{ flex:1; min-width:0; }
+  .card .name{ font-family:'Cormorant Garamond', serif; font-size: 24px; font-weight:600; color: var(--coffee); }
+  .card .meta{ font-size:12.5px; color: var(--muted); margin-top:2px; }
+  .card .arrow{ color: var(--thistle-deep); font-size: 20px; }
+
+  .empty{
+    text-align:center; padding: 50px 20px; color: var(--muted);
+    font-family:'Cormorant Garamond', serif; font-size:19px; font-style:italic;
+  }
+
+  /* Create form */
+  .create-panel{
+    background:#fffdfa; border:1px solid rgba(143,111,168,0.3); border-radius:16px;
+    padding: 22px; margin-bottom: 30px;
+  }
+  .create-panel .field-label{ font-size:13.5px; font-weight:600; color: var(--muted); margin-bottom:8px; display:block; }
+  .create-panel input[type=text]{
+    width:100%; font-family:'Sarabun', sans-serif; font-size:16px; padding: 12px 14px;
+    border:1px solid rgba(77,51,41,0.2); border-radius:10px; margin-bottom:18px; background: #fff;
+  }
+  .create-panel input[type=text]:focus{ outline:none; border-color: var(--thistle-deep); }
+  .swatches{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 20px; }
+  .swatch{
+    width:36px; height:36px; border-radius:50%; cursor:pointer; border:2px solid transparent;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .swatch:hover{ transform: scale(1.1); }
+  .swatch.selected{ border-color: var(--coffee); box-shadow: 0 0 0 3px rgba(77,51,41,0.15); }
+  .create-actions{ display:flex; gap:10px; justify-content:flex-end; }
+
+  /* Back row */
+  .top-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; gap:10px; flex-wrap:wrap; }
+
+  /* Profile header */
+  .profile-head{ display:flex; align-items:center; gap:16px; margin-bottom: 18px; flex-wrap:wrap; }
+  .avatar-lg{
+    width:64px; height:64px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond', serif; font-size:26px; font-weight:700;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5);
+  }
+  .name-edit{
+    font-family:'Cormorant Garamond', serif; font-size: 30px; font-weight:600;
+    color: var(--coffee); background:transparent; border:none; border-bottom: 1px dashed rgba(77,51,41,0.3);
+    padding: 4px 2px; flex:1; min-width:160px;
+  }
+  .name-edit:focus{ outline:none; border-bottom-color: var(--thistle-deep); }
+  .color-toggle{
+    width:34px; height:34px; border-radius:50%; border:2px solid rgba(77,51,41,0.15); cursor:pointer;
+  }
+  .color-panel{
+    background:#fffdfa; border:1px solid rgba(143,111,168,0.3); border-radius:14px;
+    padding:16px 18px; margin-bottom:20px;
+  }
+
+  /* Tabs */
+  .tabs{ display:flex; gap:6px; margin-bottom: 0; flex-wrap: wrap; }
+  .tab{
+    padding: 10px 15px; border-radius: 10px 10px 0 0;
+    font-size: 13.5px; font-weight:600; color: var(--muted);
+    background: rgba(255,255,255,0.5); border: 1px solid rgba(77,51,41,0.1); border-bottom:none;
+  }
+  .tab.active{ background:#fffdfa; color: var(--coffee); box-shadow: 0 -2px 8px rgba(77,51,41,0.05);}
+
+  .panel{
+    background:#fffdfa; border:1px solid rgba(77,51,41,0.12); border-radius: 0 12px 12px 12px;
+    padding: 20px; margin-bottom: 16px;
+  }
+  .panel-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; flex-wrap:wrap; }
+  .panel-head .label{ font-family:'Cinzel', serif; font-size:12.5px; letter-spacing:1.5px; color: var(--olive-deep); font-weight:600; }
+  .panel-head .hint{ font-size:12.5px; color: var(--muted); }
+
+  textarea{
+    width:100%; min-height: 220px; resize: vertical;
+    font-family:'Sarabun', sans-serif; font-size: 15.5px; line-height:1.7;
+    color: var(--ink); background: rgba(248,243,236,0.5);
+    border:1px solid rgba(77,51,41,0.15); border-radius: 8px; padding: 14px;
+  }
+  textarea:focus{ outline:none; border-color: var(--thistle-deep); background:#fff; }
+
+  .save-note{ font-size:12.5px; color: var(--muted); margin-top:8px; min-height:16px; }
+  .save-note.show{ color: var(--olive-deep); font-weight:600; }
+
+  .bottom-actions{ display:flex; justify-content:space-between; margin-top: 26px; }
+
+  @media (max-width: 480px){
+    .brand h1{ font-size: 34px; }
+    .name-edit{ width: 100%; font-size:24px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const CHAR_KEY = 'oc-characters';
+const TEMPLATE_KEY = 'oc-templates';
+
+const PALETTE = ['#8f6fa8','#B5C99A','#4D3329','#C9A9C4','#9AA7C9','#D9C79E','#A9C4C9','#CABCCD'];
+
+let state = { characters: [], templates: { characterTemplate:'', userTemplate:'', worldTemplate:'' },
+  view: 'home', activeId: null, activeTab: 'char', activeTemplateTab: 'charT',
+  creating: false, newName: '', newColor: PALETTE[0], colorPickerOpen: false };
+
+const TABS = [
+  { key: 'char', label: 'ข้อมูลตัวละคร', field: 'characterInfo', placeholder: 'วางหรือพิมพ์ข้อมูลตัวละคร (บุคลิก, ประวัติ, รูปลักษณ์ ฯลฯ) ที่นี่...' },
+  { key: 'user', label: 'ข้อมูล User', field: 'userInfo', placeholder: 'วางหรือพิมพ์ข้อมูลของ user ที่นี่...' },
+  { key: 'first', label: 'First Message', field: 'firstMessage', placeholder: 'วางหรือพิมพ์ first message ที่นี่...' },
+  { key: 'last', label: 'ข้อความล่าสุด', field: 'lastMessage', placeholder: 'วางข้อความล่าสุดของแชทนี้ไว้ที่นี่...' },
+  { key: 'summary', label: 'สรุปเนื้อหา', field: 'summary', placeholder: 'สรุปเนื้อเรื่อง/ความคืบหน้าของแชทไว้ที่นี่...' },
+];
+
+const TEMPLATE_TABS = [
+  { key: 'charT', label: 'เทมเพลตตัวละคร', field: 'characterTemplate', placeholder: 'ตั้งโครงเทมเพลตสำหรับข้อมูลตัวละคร เช่น ชื่อ / อายุ / บุคลิก / รูปลักษณ์ / ประวัติ...' },
+  { key: 'userT', label: 'เทมเพลต User', field: 'userTemplate', placeholder: 'ตั้งโครงเทมเพลตสำหรับข้อมูล user เช่น ชื่อเรียก / บุคลิก / ความสัมพันธ์กับตัวละคร...' },
+  { key: 'worldT', label: 'เทมเพลตข้อมูลโลก', field: 'worldTemplate', placeholder: 'ตั้งโครงเทมเพลตสำหรับข้อมูลโลก/ฉาก เช่น ยุคสมัย / สถานที่ / กติกาโลก...' },
+];
+
+function textColorFor(hex){
+  const c = hex.replace('#','');
+  const r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
+  const lum = (0.299*r + 0.587*g + 0.114*b);
+  return lum > 165 ? '#382a24' : '#ffffff';
+}
+
+async function loadData(){
+  try{
+    const res = await window.storage.get(CHAR_KEY, false);
+    state.characters = res ? JSON.parse(res.value) : [];
+  }catch(e){ state.characters = []; }
+  try{
+    const res2 = await window.storage.get(TEMPLATE_KEY, false);
+    state.templates = res2 ? JSON.parse(res2.value) : { characterTemplate:'', userTemplate:'', worldTemplate:'' };
+  }catch(e){ state.templates = { characterTemplate:'', userTemplate:'', worldTemplate:'' }; }
+  render();
+}
+
+async function persistCharacters(){
+  try{ await window.storage.set(CHAR_KEY, JSON.stringify(state.characters), false); }
+  catch(e){ console.error('save failed', e); }
+}
+async function persistTemplates(){
+  try{ await window.storage.set(TEMPLATE_KEY, JSON.stringify(state.templates), false); }
+  catch(e){ console.error('save failed', e); }
+}
+
+function uid(){ return 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+function startCreate(){ state.creating = true; state.newName = ''; state.newColor = PALETTE[0]; render(); }
+function cancelCreate(){ state.creating = false; render(); }
+
+function confirmCreate(){
+  const nameInput = document.getElementById('newNameInput');
+  const name = (nameInput ? nameInput.value : state.newName).trim() || 'ตัวละครใหม่';
+  const c = { id: uid(), name, color: state.newColor, characterInfo:'', userInfo:'', firstMessage:'',
+    lastMessage:'', summary:'', updatedAt: Date.now() };
+  state.characters.unshift(c);
+  state.creating = false;
+  state.view = 'detail'; state.activeId = c.id; state.activeTab = 'char';
+  persistCharacters(); render();
+}
+
+function openCharacter(id){ state.view = 'detail'; state.activeId = id; state.activeTab = 'char'; state.colorPickerOpen = false; render(); }
+function goHome(){ state.view = 'home'; state.activeId = null; render(); }
+function openTemplates(){ state.view = 'templates'; state.activeTemplateTab = 'charT'; render(); }
+
+function deleteCharacter(id){
+  if(!confirm('ลบโปรไฟล์นี้ถาวรใช่ไหม?')) return;
+  state.characters = state.characters.filter(c => c.id !== id);
+  persistCharacters(); goHome();
+}
+
+function updateField(id, field, value){
+  const c = state.characters.find(c => c.id === id);
+  if(!c) return;
+  c[field] = value; c.updatedAt = Date.now();
+  persistCharacters();
+}
+
+function updateColor(id, color){
+  const c = state.characters.find(c => c.id === id);
+  if(!c) return;
+  c.color = color; c.updatedAt = Date.now();
+  persistCharacters(); render();
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.view === 'home'){
+    app.innerHTML = `
+      <div class="brand">
+        <div class="eyebrow">Character Archive</div>
+        <h1>OC Keeper</h1>
+        <div class="divider"></div>
+      </div>
+
+      <div class="section-title">เริ่มต้นจากเทมเพลต</div>
+      <div class="templates-card" id="templatesCard">
+        <div class="t-icon">T</div>
+        <div class="t-text">
+          <div class="t-title">เทมเพลต</div>
+          <div class="t-sub">โครงข้อมูลตัวละคร · User · โลก ไว้ใช้ซ้ำทุกครั้ง</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+
+      <div class="section-title">ตัวละครของฉัน</div>
+      <div class="new-btn-row">
+        <button class="btn btn-primary" id="newBtn">+ สร้างโปรไฟล์ใหม่</button>
+      </div>
+      <div id="createSlot"></div>
+      <div class="grid" id="grid"></div>
+    `;
+    document.getElementById('templatesCard').onclick = openTemplates;
+    document.getElementById('newBtn').onclick = startCreate;
+
+    if(state.creating){ renderCreatePanel(); }
+
+    const grid = document.getElementById('grid');
+    if(state.characters.length === 0){
+      grid.innerHTML = `<div class="empty">ยังไม่มีตัวละครเก็บไว้ — กด "สร้างโปรไฟล์ใหม่" เพื่อเริ่มต้น</div>`;
+    } else {
+      grid.innerHTML = state.characters.map(c => {
+        const d = new Date(c.updatedAt);
+        const dateStr = d.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' });
+        const initial = (c.name || '?').trim().charAt(0).toUpperCase();
+        return `
+        <div class="card" data-id="${c.id}">
+          <div class="avatar" style="background:${c.color}; color:${textColorFor(c.color)};">${escapeHtml(initial)}</div>
+          <div class="info">
+            <div class="name">${escapeHtml(c.name) || 'ไม่มีชื่อ'}</div>
+            <div class="meta">แก้ไขล่าสุด ${dateStr}</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>`;
+      }).join('');
+      grid.querySelectorAll('.card').forEach(el => {
+        el.addEventListener('click', () => openCharacter(el.dataset.id));
+      });
+    }
+  } else if(state.view === 'templates'){
+    app.innerHTML = `
+      <div class="top-row">
+        <button class="btn btn-ghost" id="backBtn">← กลับหน้าแรก</button>
+      </div>
+      <div class="brand" style="margin-bottom:20px;">
+        <div class="eyebrow">Reusable Structure</div>
+        <h1 style="font-size:34px;">เทมเพลต</h1>
+        <div class="divider"></div>
+      </div>
+      <div class="tabs" id="tTabs">
+        ${TEMPLATE_TABS.map(t => `<button class="tab ${state.activeTemplateTab===t.key?'active':''}" data-tab="${t.key}">${t.label}</button>`).join('')}
+      </div>
+      <div class="panel" id="panel"></div>
+    `;
+    document.getElementById('backBtn').onclick = goHome;
+    document.querySelectorAll('#tTabs .tab').forEach(el => {
+      el.addEventListener('click', () => { state.activeTemplateTab = el.dataset.tab; render(); });
+    });
+    renderTemplatePanel();
+  } else {
+    const c = state.characters.find(c => c.id === state.activeId);
+    if(!c){ goHome(); return; }
+    const initial = (c.name || '?').trim().charAt(0).toUpperCase();
+    app.innerHTML = `
+      <div class="top-row">
+        <button class="btn btn-ghost" id="backBtn">← กลับหน้าแรก</button>
+      </div>
+      <div class="profile-head">
+        <div class="avatar-lg" style="background:${c.color}; color:${textColorFor(c.color)};">${escapeHtml(initial)}</div>
+        <input class="name-edit" id="nameInput" value="${escapeHtml(c.name)}" placeholder="ชื่อตัวละคร">
+        <button class="color-toggle" id="colorToggle" style="background:${c.color};" title="เปลี่ยนสีโปรไฟล์"></button>
+      </div>
+      <div id="colorPanelSlot"></div>
+      <div class="tabs" id="tabs">
+        ${TABS.map(t => `<button class="tab ${state.activeTab===t.key?'active':''}" data-tab="${t.key}">${t.label}</button>`).join('')}
+      </div>
+      <div class="panel" id="panel"></div>
+      <div class="bottom-actions">
+        <button class="btn btn-danger" id="delBtn">ลบโปรไฟล์นี้</button>
+      </div>
+    `;
+    document.getElementById('backBtn').onclick = goHome;
+    document.getElementById('delBtn').onclick = () => deleteCharacter(c.id);
+    document.getElementById('nameInput').addEventListener('input', (e) => { updateField(c.id, 'name', e.target.value); });
+    document.getElementById('nameInput').addEventListener('blur', () => render());
+    document.getElementById('colorToggle').addEventListener('click', () => {
+      state.colorPickerOpen = !state.colorPickerOpen; renderColorPanel(c);
+    });
+    document.querySelectorAll('#tabs .tab').forEach(el => {
+      el.addEventListener('click', () => { state.activeTab = el.dataset.tab; render(); });
+    });
+    if(state.colorPickerOpen) renderColorPanel(c);
+    renderPanel(c);
+  }
+}
+
+function renderColorPanel(c){
+  const slot = document.getElementById('colorPanelSlot');
+  if(!state.colorPickerOpen){ slot.innerHTML = ''; return; }
+  slot.innerHTML = `
+    <div class="color-panel">
+      <div class="create-panel" style="border:none; padding:0; margin:0;">
+        <span class="field-label">เลือกสีโปรไฟล์</span>
+        <div class="swatches">
+          ${PALETTE.map(col => `<div class="swatch ${col===c.color?'selected':''}" data-color="${col}" style="background:${col};"></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  slot.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => { updateColor(c.id, sw.dataset.color); });
+  });
+}
+
+function renderCreatePanel(){
+  const slot = document.getElementById('createSlot');
+  slot.innerHTML = `
+    <div class="create-panel">
+      <span class="field-label">ชื่อตัวละคร</span>
+      <input type="text" id="newNameInput" placeholder="เช่น ลูน่า, คิริว..." value="${escapeHtml(state.newName)}">
+      <span class="field-label">เลือกสีโปรไฟล์</span>
+      <div class="swatches" id="newSwatches">
+        ${PALETTE.map(col => `<div class="swatch ${col===state.newColor?'selected':''}" data-color="${col}" style="background:${col};"></div>`).join('')}
+      </div>
+      <div class="create-actions">
+        <button class="btn btn-ghost btn-sm" id="cancelCreateBtn">ยกเลิก</button>
+        <button class="btn btn-primary btn-sm" id="confirmCreateBtn">สร้างโปรไฟล์</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('newNameInput').addEventListener('input', (e) => { state.newName = e.target.value; });
+  document.querySelectorAll('#newSwatches .swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      state.newColor = sw.dataset.color;
+      document.querySelectorAll('#newSwatches .swatch').forEach(s => s.classList.remove('selected'));
+      sw.classList.add('selected');
+    });
+  });
+  document.getElementById('cancelCreateBtn').addEventListener('click', cancelCreate);
+  document.getElementById('confirmCreateBtn').addEventListener('click', confirmCreate);
+}
+
+function renderPanel(c){
+  const t = TABS.find(t => t.key === state.activeTab);
+  const panel = document.getElementById('panel');
+  panel.innerHTML = `
+    <div class="panel-head">
+      <span class="label">${t.label}</span>
+      <button class="btn btn-copy btn-sm" id="copyBtn">คัดลอก</button>
+    </div>
+    <textarea id="fieldArea" placeholder="${t.placeholder}">${escapeHtml(c[t.field])}</textarea>
+    <div class="save-note" id="saveNote"></div>
+  `;
+  attachTextareaBehavior(panel, (val) => updateField(c.id, t.field, val));
+}
+
+function renderTemplatePanel(){
+  const t = TEMPLATE_TABS.find(t => t.key === state.activeTemplateTab);
+  const panel = document.getElementById('panel');
+  panel.innerHTML = `
+    <div class="panel-head">
+      <span class="label">${t.label}</span>
+      <button class="btn btn-copy btn-sm" id="copyBtn">คัดลอก</button>
+    </div>
+    <textarea id="fieldArea" placeholder="${t.placeholder}">${escapeHtml(state.templates[t.field])}</textarea>
+    <div class="save-note" id="saveNote"></div>
+  `;
+  attachTextareaBehavior(panel, (val) => { state.templates[t.field] = val; persistTemplates(); });
+}
+
+function attachTextareaBehavior(panel, onSave){
+  const area = panel.querySelector('#fieldArea');
+  const note = panel.querySelector('#saveNote');
+  let saveTimer;
+  area.addEventListener('input', () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      onSave(area.value);
+      note.textContent = 'บันทึกแล้ว ✓';
+      note.classList.add('show');
+      setTimeout(() => note.classList.remove('show'), 1500);
+    }, 400);
+  });
+  panel.querySelector('#copyBtn').addEventListener('click', async () => {
+    const btn = panel.querySelector('#copyBtn');
+    try{ await navigator.clipboard.writeText(area.value); }
+    catch(e){ area.select(); document.execCommand('copy'); }
+    btn.textContent = 'คัดลอกแล้ว ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'คัดลอก'; btn.classList.remove('copied'); }, 1400);
+  });
+}
+
+loadData();
+</script>
+</body>
+</html>
